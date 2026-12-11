@@ -124,8 +124,6 @@ input[type=range]{width:100%;accent-color:var(--o);height:30px}
 .stats{display:flex;gap:14px;font:800 12px Nunito;opacity:.9;flex-wrap:wrap}
 .stats b{font:18px "Lilita One";display:block}
 .tips{font:700 12px/1.45 Nunito;opacity:.75;margin-top:10px;max-width:46ch}
-#sndB{position:fixed;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);background:rgba(18,12,44,.72);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:9px 14px;font:900 13px Nunito;z-index:5;min-height:40px}
-#sndB.warn{background:#ff8a3d;color:#1a1036;border-color:#fff;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
 #load{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 10px);text-align:center;font:800 12px Nunito;opacity:.8}
 #end .card{grid-template-columns:1fr;text-align:center;justify-items:center;max-width:520px}
 #endT{font:clamp(40px,8vw,78px)/1 "Lilita One";text-shadow:0 5px 0 #7b3cff,0 10px 0 rgba(0,0,0,.25);margin:0}
@@ -203,7 +201,6 @@ input[type=range]{width:100%;accent-color:var(--o);height:30px}
    <div class="row"><label>Grafik och ljud</label><div class="seg"><button id="gfxB">Grafik: Hög</button><button id="musB">Musik: På</button></div></div>
   </div>
  </div>
- <button id="sndB" class="sndB">Tryck för ljud</button>
  <div id="load">Laddar ön…</div>
 </div>
 
@@ -236,7 +233,7 @@ function sstep(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 function angDiff(a,b){let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d}
 function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k,d){try{const v=localStorage.getItem('stsk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('stsk_'+k,JSON.stringify(v))}catch(e){}}};
-var Q=2;const S={q:store.get('q','auto'),sens:store.get('sens',1),gfx:store.get('gfx','hog'),music:store.get('music',true),diff:store.get('diff',1),skin:store.get('skin',0),hat:store.get('hat',1)};
+var Q=2;const S={q:store.get('q','auto'),sens:store.get('sens',1),gfx:store.get('gfx','hog'),music:true,diff:store.get('diff',1),skin:store.get('skin',0),hat:store.get('hat',1)};
 const stats=store.get('stats',{wins:0,kills:0,best:0,games:0});
 const THREE=window.THREE;
 if(!THREE){$('load').textContent='Kunde inte ladda 3D-motorn. Kontrollera nätet och ladda om sidan.';throw new Error('no three')}
@@ -1312,7 +1309,6 @@ function applyQ(q){Q=q;renderer.shadowMap.enabled=Q>=1;renderer.shadowMap.type=Q
  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});grass.count=Math.round(grass.userData.n*[.2,.45,.65,1][Q]);grassFl.count=Math.round(grassFl.userData.n*[.3,.6,1,1][Q]);pr=Math.min(maxPR(),Math.max(pr,.8));renderer.setPixelRatio(pr);resize();postInit();gfxLbl()}
 $('gfxB').onclick=()=>{const o=['auto','0','1','2','3'];S.q=o[(o.indexOf(String(S.q))+1)%o.length];store.set('q',S.q);applyQ(S.q==='auto'?2:+S.q);return;scene.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true});pr=Math.min(maxPR(),pr);renderer.setPixelRatio(pr);resize();postInit()};
 musLbl();gfxLbl();renderStats();
-$('sndB').onclick=()=>{auInit();if(AU.ctx&&AU.ctx.state==='running'&&!S.music){S.music=true;store.set('music',true);musLbl();AU.mus.gain.value=.6}if(AU.ctx&&!mus.song&&state==='menu')playSong('menu');sfx('ui');setTimeout(sndLbl,150)};
 $('playB').onclick=()=>{auInit();startMatch()};$('againB').onclick=()=>{startMatch()};$('menuB').onclick=toMenu;$('resB').onclick=()=>setPause(false);$('quitB').onclick=()=>{paused=false;toMenu()};
 let menuModel=null;function menuChar(){if(menuModel)scene.remove(menuModel.g);menuModel=makeChar(S.skin,S.hat);menuModel.g.rotation.order='YXZ';const g=new THREE.Mesh(gunGeo('ar',4),VCM);menuModel.gun.add(g);menuModel.aR.rotation.x=1.2;menuModel.aL.rotation.set(1.1,0,-.5);menuModel.gun.position.set(.28,.5,-.5);menuModel.g.scale.setScalar(1)}
 menuChar();
@@ -1383,7 +1379,7 @@ function loop(now){requestAnimationFrame(loop);
  renderFrame();
  frames++;ftAcc+=raw;if(ftAcc>3){if(state!=='play'||paused){frames=0;ftAcc=0}else{const fps=frames/ftAcc;frames=0;ftAcc=0;let np=pr;if(fps<40&&pr>.8)np=Math.max(.8,pr-.2);else if(fps>58.5&&pr<maxPR())np=Math.min(maxPR(),pr+.1);if(np!==pr){pr=np;renderer.setPixelRatio(pr);resize()}
   if(S.q==='auto'){if(fps<36&&pr<=.85){lowN++;if(lowN>=2&&Q>0){lowN=0;applyQ(Q-1);pr=Math.min(maxPR(),1.2);renderer.setPixelRatio(pr);resize()}}else lowN=0;if(fps>57&&pr>=maxPR()&&Q<2){hiN++;if(hiN>=3){hiN=0;applyQ(Q+1)}}else hiN=0}}}}
-$('load').textContent=isTouch?'Bäst i liggande läge. Hörs ingen musik? Tryck på ljudknappen uppe till höger.':'Klicka SPELA. Musen låses för att sikta, Esc pausar.';
+$('load').textContent=isTouch?'Bäst i liggande läge. Ljudet startar när du trycker på skärmen.':'Klicka SPELA. Musen låses för att sikta, Esc pausar.';
 requestAnimationFrame(loop);
 window.__g={aimAt(b){const P=player;const dx=b.p.x-camera.position.x,dz=b.p.z-camera.position.z;camYaw=Math.atan2(-dx,-dz);camPitch=Math.atan2(b.p.y+1.1-camera.position.y,Math.hypot(dx,dz))},get player(){return player},ents,storm,items,chests,builds,startMatch,jumpShip,inp,flight,get state(){return state},setPause};
 }
