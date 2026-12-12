@@ -155,6 +155,35 @@ input[type=range]{width:100%;accent-color:var(--o);height:30px}
  #hint{max-width:40vw}#feed{width:min(260px,30vw)}
  .sw{width:28px;height:28px}#hats button{padding:5px 4px;font-size:11.5px}
 }
+
+/* ---------- HD2 menu polish */
+#menu{background:linear-gradient(90deg,rgba(18,10,44,.78) 0%,rgba(18,10,44,.35) 38%,rgba(18,10,44,0) 55%,rgba(18,10,44,.25) 100%),linear-gradient(180deg,rgba(26,16,54,0) 55%,rgba(26,16,54,.6))}
+#menu .card{align-items:stretch}
+#menu .card>div:first-child{display:flex;flex-direction:column;justify-content:center}
+#menu .emb{box-shadow:0 0 0 3px #fff,0 0 24px rgba(255,190,60,.55),0 8px 0 rgba(0,0,0,.3);animation:embF 3.2s ease-in-out infinite}
+@keyframes embF{50%{transform:translateY(-4px) rotate(-3deg)}}
+#menu .logo{background:linear-gradient(180deg,#fff 0%,#fff 48%,#ffe3a8 52%,#ffb347 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #7b3cff) drop-shadow(0 8px 0 rgba(0,0,0,.28))}
+#menu .tag{font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.45);max-width:30ch;line-height:1.3}
+#menu .play{position:relative;overflow:hidden;align-self:flex-start;padding:14px 46px 14px 70px;background:linear-gradient(180deg,#ffb36b,#ff7a2a 55%,#f0601a);box-shadow:0 6px 0 #b8481a,0 0 0 3px rgba(255,255,255,.9),0 14px 26px rgba(255,110,40,.45);animation:playP 1.8s ease-in-out infinite}
+#menu .play::before{content:"";position:absolute;left:30px;top:50%;margin-top:-13px;border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+#menu .play::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes playP{50%{box-shadow:0 6px 0 #b8481a,0 0 0 3px rgba(255,255,255,.9),0 14px 34px rgba(255,140,60,.75)}}
+#menu .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;opacity:1;max-width:390px;flex-wrap:nowrap}
+#menu .stats div{background:rgba(18,12,44,.55);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:5px 6px 6px;font:800 9px Nunito;color:#d9ccff;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#menu .stats b{color:#fff;font-size:19px;letter-spacing:0;text-transform:none}
+#menu .stats div:first-child b{color:#ffd23d}
+#menu .panel{background:linear-gradient(160deg,rgba(60,36,140,.55),rgba(18,12,44,.78));border:1.5px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:22px}
+#menu .row>label{font:900 11px Nunito;letter-spacing:1.2px;text-transform:uppercase;color:#cbb8ff;opacity:1;display:flex;align-items:center;gap:6px}
+#menu .row>label::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
+#menu .seg button{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.12);transition:transform .12s,background .15s}
+#menu .seg button:active{transform:scale(.95)}
+#menu .seg button.on{background:linear-gradient(180deg,#ffb36b,#ff7a2a);border-color:#fff;color:#1a1036;box-shadow:0 3px 0 #b8481a}
+#menu .sw{border:2.5px solid rgba(255,255,255,.35);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.3)}
+#menu .sw.on{border-color:#fff;transform:scale(1.15);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.3),0 0 0 3px #ff8a3d,0 0 14px rgba(255,138,61,.8)}
+#load{font:800 11.5px Nunito;opacity:1}#load span{display:inline-block;background:rgba(18,12,44,.6);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:4px 12px}
+@media (max-height:500px){#menu .play{padding:10px 36px 10px 60px;font-size:28px}#menu .play::before{left:26px;margin-top:-11px;border-left-width:18px;border-top-width:11px;border-bottom-width:11px}#menu .stats div{padding:4px 8px 5px}#menu .stats b{font-size:16px}#menu .tag{margin:8px 0 12px}}
+@media (prefers-reduced-motion:reduce){#menu .emb,#menu .play,#menu .play::after{animation:none}}
 @media (prefers-reduced-motion:reduce){#feed div{animation:none}}
 </style>
 </head>
@@ -202,7 +231,7 @@ input[type=range]{width:100%;accent-color:var(--o);height:30px}
    <div class="brand"><img src="icon-512.png" alt="" class="emb"><h1 class="logo">STORMFALL</h1></div>
    <p class="tag">Hoppa från luftskeppet. Bli den sista som överlever på ön.</p>
    <button class="play" id="playB">SPELA</button>
-   <div class="stats" style="margin-top:16px"><div><b id="stW">0</b>vinster</div><div><b id="stK">0</b>elimineringar</div><div><b id="stB">–</b>bästa placering</div><div><b id="stG">0</b>matcher</div></div>
+   <div class="stats" style="margin-top:16px"><div><b id="stW">0</b>vinster</div><div><b id="stK">0</b>elim.</div><div><b id="stB">–</b>bäst</div><div><b id="stG">0</b>matcher</div></div>
    <p class="tips">Styr med spaken nere till vänster, kameran svänger med. Håll SKJUT så låser siktet på närmaste fiende och du skjuter. Vapen och kistor tas automatiskt när du går fram till dem. Hacka träd för virke och tryck BYGG för väggar och ramper. På dator: WASD, mus, Q bygg, Z/X/C bitar, E öppna, R ladda, H läk.</p>
   </div>
   <div class="panel">
@@ -1726,7 +1755,7 @@ function loop(now){requestAnimationFrame(loop);
  renderFrame();
  frames++;ftAcc+=raw;if(ftAcc>3){if(state!=='play'||paused){frames=0;ftAcc=0}else{const fps=frames/ftAcc;frames=0;ftAcc=0;let np=pr;if(fps<40&&pr>.8)np=Math.max(.8,pr-.2);else if(fps>58.5&&pr<maxPR())np=Math.min(maxPR(),pr+.1);if(np!==pr){pr=np;renderer.setPixelRatio(pr);resize()}
   if(S.q==='auto'){if(fps<36&&pr<=.85){lowN++;if(lowN>=2&&Q>0){lowN=0;applyQ(Q-1);pr=Math.min(maxPR(),1.2);renderer.setPixelRatio(pr);resize()}}else lowN=0;if(fps>57&&pr>=maxPR()&&Q<2){hiN++;if(hiN>=3){hiN=0;applyQ(Q+1)}}else hiN=0}}}}
-$('load').textContent=isTouch?'Bäst i liggande läge. Ljudet startar när du trycker på skärmen.':'Klicka SPELA. Musen låses för att sikta, Esc pausar.';
+$('load').innerHTML='<span>'+(isTouch?'Bäst i liggande läge. Ljudet startar när du trycker på skärmen.':'Klicka SPELA. Musen låses för att sikta, Esc pausar.')+'</span>';
 requestAnimationFrame(loop);
 window.__g={aimAt(b){const P=player;const dx=b.p.x-camera.position.x,dz=b.p.z-camera.position.z;camYaw=Math.atan2(-dx,-dz);camPitch=Math.atan2(b.p.y+1.1-camera.position.y,Math.hypot(dx,dz))},get player(){return player},ents,storm,items,chests,builds,startMatch,jumpShip,inp,flight,get state(){return state},setPause,showEnd,camera,scene,renderer,get menuModel(){return menuModel},terrainH,setTOD,SUNDIR,terrainMesh,terrainOldMat,FIRES,SPK,FF,LV,DEC,PADS,ZIPS,DROPS,GREN,EXP,spawnDrop,playerGren,startZip,get matchT(){return matchT},makeChar,get time(){return time}};
 }
