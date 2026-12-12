@@ -622,7 +622,8 @@ function addHouse(x,z,w,d,h,rot){
  if(rp()<.6){const fz=d/2+3.2;for(let i=-3;i<=3;i++){if(Math.abs(i)<1)continue;B(.14,1,.14,TRIM,i*1.3,.5,fz)}B(2.8,.1,.08,TRIM,-2.6,.7,fz);B(2.8,.1,.08,TRIM,2.6,.7,fz);B(2.8,.1,.08,TRIM,-2.6,.35,fz);B(2.8,.1,.08,TRIM,2.6,.35,fz)}
  if(rp()<.7){const lx=w/2+1.6,lz=d/2+2.2;B(.14,3.2,.14,0x333a44,lx,1.6,lz);lampList.push([new THREE.SphereGeometry(.28,10,8),0xffffff,H.clone().multiply(M4(lx,3.3,lz))]);B(.5,.12,.5,0x333a44,lx,3.6,lz)}
  const hs={x,z,w:ww,d:dd,y,h};houses.push(hs);
- const c=addCol({k:'b',x0:x-ww/2-.15,x1:x+ww/2+.15,z0:z-dd/2-.15,z1:z+dd/2+.15,bot:y-3,top:y+h+rh*.35});blockers.push(c);
+ const c=addCol({k:'b',x0:x-ww/2-.15,x1:x+ww/2+.15,z0:z-dd/2-.15,z1:z+dd/2+.15,bot:y-3,top:y+h+.4});blockers.push({x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1,bot:c.bot,top:y+h+rh*.35});
+ addCol({k:'roof',x,z,ax:ww/2+1,az:dd/2+1,x0:x-ww/2-1,x1:x+ww/2+1,z0:z-dd/2-1,z1:z+dd/2+1,base:y+h+.12,rh,top:y+h+.12+rh,bot:y+h});
  const fx=rot?x+ww/2+1.8:x+rand(-1.5,1.5),fz=rot?z+rand(-1.5,1.5):z+dd/2+1.8;
  chestSpots.push([fx,fz]);
  lootSpots.push([x+(rot?-1:1)*(ww/2+1.8),z-(rot?1:-1)*rand(-2,2)]);
@@ -648,10 +649,10 @@ const windmill={};
   let bad=false;for(const h of houses)if(Math.abs(h.x-x)<(h.w+w)/2+1&&Math.abs(h.z-z)<(h.d+dd)/2+1)bad=true;if(bad)continue;
   const y=Math.min(terrainH(x-w/2,z-dd/2),terrainH(x+w/2,z+dd/2),terrainH(x,z))-.2;const st=rp()<.35?2:1;
   for(let s=0;s<st;s++)propList.push([new THREE.BoxGeometry(w,2.6,dd),pick(CC),M4(x,y+1.3+s*2.6,z)]);
-  const hs={x,z,w,d:dd,y,h:2.6*st};houses.push(hs);const c=addCol({k:'b',x0:x-w/2,x1:x+w/2,z0:z-dd/2,z1:z+dd/2,bot:y-1,top:y+2.6*st});blockers.push(c);
+  const hs={x,z,w,d:dd,y,h:2.6*st};houses.push(hs);const c=addCol({k:'b',walk:1,x0:x-w/2,x1:x+w/2,z0:z-dd/2,z1:z+dd/2,bot:y-1,top:y+2.6*st});blockers.push(c);
   if(rp()<.4)lootSpots.push([x+w/2+1.2,z])}
  // docks
- for(const [px,pz,ang] of [[r.x-30,r.z-6,Math.PI*1.05],[POIS[6].x-4,POIS[6].z+26,Math.PI*.5]]){for(let i=0;i<6;i++){const x=px+Math.cos(ang)*i*3,z=pz+Math.sin(ang)*i*3;propList.push([new THREE.BoxGeometry(3,.3,3.2),0xa77b4f,M4(x,1.2,z,-ang)]);propList.push([new THREE.CylinderGeometry(.18,.18,4,6),0x6d4b2f,M4(x+1.3,-.6,z+1.3)])}}
+ for(const [px,pz,ang] of [[r.x-30,r.z-6,Math.PI*1.05],[POIS[6].x-4,POIS[6].z+26,Math.PI*.5]]){for(let i=0;i<6;i++){const x=px+Math.cos(ang)*i*3,z=pz+Math.sin(ang)*i*3;propList.push([new THREE.BoxGeometry(3,.3,3.2),0xa77b4f,M4(x,1.2,z,-ang)]);addCol({k:'c',walk:1,x,z,r:1.65,bot:.9,top:1.35});propList.push([new THREE.CylinderGeometry(.18,.18,4,6),0x6d4b2f,M4(x+1.3,-.6,z+1.3)])}}
 }
 function isFree(x,z,r){for(const h of houses)if(Math.abs(h.x-x)<h.w/2+r&&Math.abs(h.z-z)<h.d/2+r)return false;return true}
 // trees
@@ -688,7 +689,7 @@ const TREEG=(()=>{const pine=[[new THREE.CylinderGeometry(.16,.34,2.4,7),0x6e4a2
 const rocks=[];const ROCKG=[0,1,2,3].map(k=>displace(new THREE.IcosahedronGeometry(1,2),.16,1.3,k*5.3));const BUSHG=[0,1,2].map(k=>displace(new THREE.IcosahedronGeometry(1,1),.2,2.2,k*4.1));
 for(let i=0,k=0;i<600&&k<85;i++){const a=rnd(0,TAU),d=Math.sqrt(rp())*ISL,x=Math.cos(a)*d,z=Math.sin(a)*d,h=terrainH(x,z);if(h<.5||!isFree(x,z,3))continue;
  const s=rnd(.9,2.4);propList.push([ROCKG[k%ROCKG.length],pick([0x9b968f,0x8a857e,0xaaa49b]),M4(x,h+s*.25,z,rnd(0,TAU),s*rnd(1,1.5),s*rnd(.7,1),s*rnd(1,1.4),rnd(-.3,.3))]);
- const rk={x,z,hp:200,y:h};rocks.push(rk);addCol({k:'c',x,z,r:s*1.05,bot:h-1,top:h+s*.95,rock:rk});k++}
+ const rk={x,z,hp:200,y:h};rocks.push(rk);addCol({k:'c',walk:1,x,z,r:s*1.05,bot:h-1,top:h+s*1.05,rock:rk});k++}
 for(let i=0,k=0;i<900&&k<160;i++){const a=rnd(0,TAU),d=Math.sqrt(rp())*ISL,x=Math.cos(a)*d,z=Math.sin(a)*d,h=terrainH(x,z);if(h<2||!isFree(x,z,1.5))continue;
  const s=rnd(.6,1.2);propList.push([BUSHG[k%3],pick([0x4f9e3a,0x5fb048,0x3f8f3a]),M4(x,h+.3*s,z,rnd(0,TAU),s*1.3,s*.8,s*1.2)]);k++}
 // grass + flowers
@@ -1266,13 +1267,16 @@ function pushBox(b,x,z,r){const cx=clamp(x,b.x0,b.x1),cz=clamp(z,b.z0,b.z1),dx=x
  if(d2>1e-8){const d=Math.sqrt(d2);x=cx+dx/d*r;z=cz+dz/d*r}else{const l=x-b.x0,rr=b.x1-x,f=z-b.z0,k=b.z1-z,m=Math.min(l,rr,f,k);if(m===l)x=b.x0-r;else if(m===rr)x=b.x1+r;else if(m===f)z=b.z0-r;else z=b.z1+r}_px=x;_pz=z}
 let bstamp=1;
 function collide(e,nx,nz){const y0=e.p.y+.5,y1=e.p.y+1.75,r=.42;_px=nx;_pz=nz;
- for(const c of colsNear(nx,nz,1)){if(y0>=c.top||y1<=c.bot)continue;
+ for(const c of colsNear(nx,nz,1)){if(c.k==='roof')continue;if(y0>=c.top||y1<=c.bot)continue;
+  if(c.walk){const up=c.top-e.p.y;if(up<.7||(!e.onG&&up<2.6&&e.v.y>-6))continue}
   if(c.k==='c'){if(c.tree&&!c.tree.alive)continue;const dx=_px-c.x,dz=_pz-c.z,rr=c.r+r,d2=dx*dx+dz*dz;if(d2<rr*rr){const d=Math.sqrt(d2)||.01;_px=c.x+dx/d*rr;_pz=c.z+dz/d*rr}}
   else pushBox(c,_px,_pz,r)}
  bstamp++;const cx=Math.floor(nx/4),cz=Math.floor(nz/4);
  for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++){const a=bcell.get(ck(i,j));if(a)for(const b of a){if(b.t!=='wall'||b.s===bstamp)continue;b.s=bstamp;if(y0>=b.box.top||y1<=b.box.bot)continue;pushBox(b.box,_px,_pz,r)}}}
 function groundAt(e,x,z,y){let g=terrainH(x,z);if(g<-1.1)g=-1.1;if(e)e.gB=null;const lim=y+1.15;
- for(const c of colsNear(x,z)){if(c.k==='c'){if(c.rock&&(x-c.x)**2+(z-c.z)**2<(c.r*.85)**2&&c.top<=lim&&c.top>g)g=c.top}else if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.top<=lim&&c.top>g)g=c.top}
+ const lw=e&&!e.onG&&e.v.y>-6?y+2.6:y+.7;
+ for(const c of colsNear(x,z)){if(c.k==='roof'){const ax=Math.abs(x-c.x)/c.ax,az=Math.abs(z-c.z)/c.az,m=Math.max(ax,az);if(m<1){const s=c.base+c.rh*(1-m);if(s<=lim&&s>g)g=s}}
+  else if(c.k==='c'){if((c.rock||c.walk)&&(x-c.x)**2+(z-c.z)**2<(c.r*(c.rock?.92:1))**2&&c.top<=Math.max(lim,c.walk?lw:0)&&c.top>g)g=c.top}else if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.top<=Math.max(lim,c.walk?lw:0)&&c.top>g)g=c.top}
  const a=bcell.get(ck(Math.floor(x/4),Math.floor(z/4)));
  if(a)for(const b of a){let s;if(b.t==='floor')s=b.y;else if(b.t==='ramp')s=b.y+4*clamp(rampP(b,x,z),0,1);else{const bx=b.box;if(x>bx.x0-.15&&x<bx.x1+.15&&z>bx.z0-.15&&z<bx.z1+.15)s=b.y+4;else continue}
   if(s<=lim&&s>g){g=s;if(e)e.gB=b}}
@@ -1451,8 +1455,8 @@ function playerUpdate(dt){
  if(e.state==='ship'){if(flight.t>.97)jumpShip();return}
  e.yaw=camYaw;e.pitch=camPitch;
  let spd=e.water?6:inp.aim?6.8:10.6;if(e.useT>0)spd=3.6;
- if(e.zip){zipUpdate(e,dt,inp.jump||keys.Space);inp.jump=false;keys.Space=false;return}
- phys(e,dt,wx,wz,spd,inp.jump||keys.Space);
+ if(e.zip){zipUpdate(e,dt,inp.jump||keys.Space);inp.jump=false;keys.Space=false}
+ else phys(e,dt,wx,wz,spd,inp.jump||keys.Space);
  if(e.onG&&Math.hypot(e.v.x,e.v.z)>2){e.stepT-=dt;if(e.stepT<=0){e.stepT=.24;sfx('step',null,.6);if(Q>0&&!e.water)puff(e.p.x,e.p.y+.15,e.p.z,-e.v.x*.05,.3,-e.v.z*.05,0xe0d0b0,.35,1.2,.6,.28)}}
  if(e.state!=='ground')return;
  // smart aim (touch): holding SKJUT locks onto the best visible enemy in front
@@ -1460,6 +1464,7 @@ function playerUpdate(dt){
  if(wantLock){if(!assistE||!assistE.alive||assistT<=0){assistT=.25;assistE=pickLock(e)}}else assistE=null;
  if(assistE){_tmp.set(assistE.p.x,assistE.p.y+1.15,assistE.p.z).sub(camera.position);const ty=Math.atan2(-_tmp.x,-_tmp.z),tp=Math.atan2(_tmp.y,Math.hypot(_tmp.x,_tmp.z));const k=Math.min(1,dt*(inp.fire?10:6));camYaw+=angDiff(camYaw,ty)*k;camPitch+=(tp-camPitch)*k}
  else if(isTouch&&Math.abs(mx)>.05)camYaw-=mx*Math.abs(mx)*2*dt;
+ if(inp.build&&e.zip)setBuild(false);
  if(inp.build){const r=buildTarget(e,inp.piece,camYaw);const info=bInfo(r.t,r.cx,r.cz,r.y,r.dir);ghost.geometry=BG[r.t];poseMesh(ghost,info);ghost.material=canPlace(info)&&e.mats>=10?GH:GHR;ghost.visible=true;
   e.place-=dt;if((inp.fire||inp.pieceHold)&&e.place<=0){if(placeBuild(r.t,r.cx,r.cz,r.y,r.dir,e))e.place=.09;else{e.place=.05;if(e.mats<10&&!e.noMatT){hint('Slut på virke! Hacka träd och stenar med hackan.',3);e.noMatT=1}}}}
  else{ghost.visible=false;if(inp.fire||mouseFire){camera.getWorldDirection(camDir);pivot.set(e.p.x,e.p.y+1.62,e.p.z);const minT=Math.max(.3,_tmp.copy(pivot).sub(camera.position).dot(camDir)+.3);
@@ -1757,7 +1762,7 @@ function loop(now){requestAnimationFrame(loop);
   if(S.q==='auto'){if(fps<36&&pr<=.85){lowN++;if(lowN>=2&&Q>0){lowN=0;applyQ(Q-1);pr=Math.min(maxPR(),1.2);renderer.setPixelRatio(pr);resize()}}else lowN=0;if(fps>57&&pr>=maxPR()&&Q<2){hiN++;if(hiN>=3){hiN=0;applyQ(Q+1)}}else hiN=0}}}}
 $('load').innerHTML='<span>'+(isTouch?'Bäst i liggande läge. Ljudet startar när du trycker på skärmen.':'Klicka SPELA. Musen låses för att sikta, Esc pausar.')+'</span>';
 requestAnimationFrame(loop);
-window.__g={aimAt(b){const P=player;const dx=b.p.x-camera.position.x,dz=b.p.z-camera.position.z;camYaw=Math.atan2(-dx,-dz);camPitch=Math.atan2(b.p.y+1.1-camera.position.y,Math.hypot(dx,dz))},get player(){return player},ents,storm,items,chests,builds,startMatch,jumpShip,inp,flight,get state(){return state},setPause,showEnd,camera,scene,renderer,get menuModel(){return menuModel},terrainH,setTOD,SUNDIR,terrainMesh,terrainOldMat,FIRES,SPK,FF,LV,DEC,PADS,ZIPS,DROPS,GREN,EXP,spawnDrop,playerGren,startZip,get matchT(){return matchT},makeChar,get time(){return time}};
+window.__g={aimAt(b){const P=player;const dx=b.p.x-camera.position.x,dz=b.p.z-camera.position.z;camYaw=Math.atan2(-dx,-dz);camPitch=Math.atan2(b.p.y+1.1-camera.position.y,Math.hypot(dx,dz))},get player(){return player},ents,storm,items,chests,builds,startMatch,jumpShip,inp,flight,get state(){return state},setPause,showEnd,camera,scene,renderer,get menuModel(){return menuModel},terrainH,setTOD,SUNDIR,terrainMesh,terrainOldMat,FIRES,SPK,FF,LV,DEC,PADS,ZIPS,DROPS,GREN,EXP,houses,rocks,placeBuild,inp,spawnDrop,playerGren,startZip,get matchT(){return matchT},makeChar,get time(){return time}};
 }
 
 </script>
