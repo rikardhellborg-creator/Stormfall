@@ -434,7 +434,9 @@ const aimMark=new THREE.Mesh(new THREE.RingGeometry(.22,.34,24),new THREE.MeshBa
 /* =================== ATHLETES: rigged Blender model + procedural animation with IK =================== */
 const {GLTFLoader,SkeletonUtils}=window.ADD;
 const _ld=new GLTFLoader();
-function loadGLB(url,label){return new Promise((res,rej)=>_ld.load(url,res,ev=>{if(ev.total){LOADP[label]=ev.loaded/ev.total;showLoad()}},rej))}
+async function getBuf(url,label,total){const r=await fetch(url);if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||total;const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return await r.arrayBuffer();const ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;LOADP[label]=Math.min(1,n/tot);showLoad()}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return b.buffer}
+function isGLB(b){return b&&b.byteLength>12&&new Uint32Array(b,0,1)[0]===0x46546C67}
+async function loadGLB(url,label){let b=null;try{b=await getBuf(url,label,1.2e6)}catch(e){}if(!isGLB(b)){const t=new TextDecoder().decode(await getBuf(url.replace('.glb','.b64.txt'),label,1.6e6));const s=atob(t.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);b=u.buffer}LOADP[label]=1;showLoad();return await new Promise((res,rej)=>_ld.parse(b,'',res,rej))}
 const LOADP={};function showLoad(){const v=Object.values(LOADP);const f=v.reduce((a,b)=>a+b,0)/2;$('load').textContent='Laddar spelarna… '+Math.round(f*100)+'%'}
 const [plGltf,anGltf]=await Promise.all([loadGLB('players.glb','p'),loadGLB('anims.glb','a')]);
 const ATH_T=plGltf.scene;const CLIPS=Object.fromEntries(anGltf.animations.map(a=>[a.name,a]));
