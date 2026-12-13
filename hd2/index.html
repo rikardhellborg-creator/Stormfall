@@ -183,6 +183,7 @@ input[type=range]{width:100%;accent-color:var(--o);height:30px}
 #menu .sw.on{border-color:#fff;transform:scale(1.15);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.3),0 0 0 3px #ff8a3d,0 0 14px rgba(255,138,61,.8)}
 #load{font:800 11.5px Nunito;opacity:1}#load span{display:inline-block;background:rgba(18,12,44,.6);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:4px 12px}
 @media (max-height:500px){#menu .play{padding:10px 36px 10px 60px;font-size:28px}#menu .play::before{left:26px;margin-top:-11px;border-left-width:18px;border-top-width:11px;border-bottom-width:11px}#menu .stats div{padding:4px 8px 5px}#menu .stats b{font-size:16px}#menu .tag{margin:8px 0 12px}}
+#diffs button[data-i="3"].on{background:linear-gradient(180deg,#ff6b6b,#d0203a);color:#fff;box-shadow:0 3px 0 #7a0f1f,0 0 14px rgba(255,60,80,.6)}
 @media (prefers-reduced-motion:reduce){#menu .emb,#menu .play,#menu .play::after{animation:none}}
 @media (prefers-reduced-motion:reduce){#feed div{animation:none}}
 </style>
@@ -1059,7 +1060,7 @@ function makeChar(sk,hat){
  const s=SKINS[sk%SKINS.length],A=s.a,g=new THREE.Group();
  const inner=SkeletonUtils.clone(RB.tmpl);inner.scale.setScalar(RSC);inner.position.y=-RB.minY*RSC;inner.rotation.y=Math.PI;g.add(inner);
  let sm=null;inner.traverse(o=>{if(o.isSkinnedMesh)sm=o});sm.geometry=RB.getGeo(sk);
- const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.28,emissive:0x000000,envMapIntensity:1});sm.material=mat;sm.castShadow=true;sm.frustumCulled=false;
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.28,emissive:0x000000,envMapIntensity:1});sm.material=mat;sm.castShadow=true;sm.frustumCulled=true;sm.computeBoundingSphere();sm.boundingSphere.radius*=1.6;
  const B={};inner.traverse(o=>{if(o.isBone)B[o.name.replace(/[^A-Za-z0-9]/g,'')]=o});
  const mixer=new THREE.AnimationMixer(inner);const act={};for(const k of ['Idle','Walking','Running','Jump','Punch','Wave','Dance','ThumbsUp'])act[k]=mixer.clipAction(RB.clips[k]);
  act.Jump.setLoop(THREE.LoopOnce,1);act.Jump.clampWhenFinished=true;act.Punch.setLoop(THREE.LoopOnce,1);act.Punch.clampWhenFinished=false;
@@ -1089,10 +1090,13 @@ function hdArms(m,mode,pa){const B=m.B;m.g.updateMatrixWorld(true);
   _gp.set(0,0,.05).applyMatrix4(m.gun.matrixWorld);aimBone(B['UpperArmR'],B['LowerArmR'],_gp);aimBone(B['LowerArmR'],B['Palm2R']||B['LowerArmR'].children[0],_gp.set(0,0,-.05).applyMatrix4(m.gun.matrixWorld));
   _gp.set(-.02,-.02,-.42).applyMatrix4(m.gun.matrixWorld);aimBone(B['UpperArmL'],B['LowerArmL'],_gp);aimBone(B['LowerArmL'],B['Palm2L']||B['LowerArmL'].children[0],_gp2.set(0,0,-.6).applyMatrix4(m.gun.matrixWorld))}
  else if(mode==='glide'){for(const sd of ['L','R']){const x=sd==='L'?-.5:.5;_gp.set(x*1.4,3.2,0);m.g.localToWorld(_gp);aimBone(B['UpperArm'+sd],B['LowerArm'+sd],_gp);aimBone(B['LowerArm'+sd],B['Palm2'+sd]||B['LowerArm'+sd].children[0],_gp)}}}
-function animHD(e,m,dt){
+const camFr=new THREE.Frustum(),_cs=new THREE.Sphere(),_cpm=new THREE.Matrix4();let camFrF=-1;
+function animHD(e,m,dt){if(camFrF!==time){camFrF=time;_cpm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);camFr.setFromProjectionMatrix(_cpm)}
  const sp=Math.hypot(e.v.x,e.v.z);
  if(e.hitT>0){e.hitT-=dt;const f=Math.max(0,e.hitT)*5;m.mat.emissive.setRGB(f,f*.9,f*.9)}else if(m.mat.emissive.r>0)m.mat.emissive.setRGB(0,0,0);
- const far=camera.position.distanceToSquared(e.p)>90*90;m.sk+=dt;
+ const d2=camera.position.distanceToSquared(e.p);m.sk+=dt;
+ if(!e.isP){if(d2>170*170){m.g.visible=false;return}_cs.center.set(e.p.x,e.p.y+1,e.p.z);_cs.radius=2.5;if(!camFr.intersectsSphere(_cs)){if(m.sk<.5)return;dt=m.sk;m.sk=0;m.mixer.update(dt);return}}
+ const far=d2>45*45;
  if(e.state==='fall'){m.g.rotation.set(-1.15,e.yaw,0);m.gun.visible=false;hdPlay(m,'Jump',.2);m.act.Jump.time=Math.min(m.act.Jump.time,.35);m.mixer.update(dt);return}
  m.g.rotation.set(0,e.yaw,0);
  if(e.state==='glide'){m.gun.visible=false;hdPlay(m,'Jump',.25);m.mixer.update(dt);hdArms(m,'glide');m.glider.rotation.z=Math.sin(time*2)*.06;return}
@@ -1101,7 +1105,7 @@ function animHD(e,m,dt){
  if(e.landT>0){e.landT-=dt;const q=Math.sin(Math.max(0,e.landT)/.22*Math.PI)*.1;m.g.scale.set(1+q*.5,1-q,1+q*.5)}else m.g.scale.set(1,1,1);
  const s=e.slots[e.cur],pa=e.isP?clamp(camPitch,-1,1):e.pitch||0,pick=s&&s.k==='pick';
  if(!e.onG)hdPlay(m,'Jump',.12);else if(e.swing>0&&pick)hdPlay(m,'Punch',.08,1.8);else if(sp>6.5)hdPlay(m,'Running',.2,sp/8);else if(sp>.6)hdPlay(m,'Walking',.2,Math.max(.6,sp/3.2));else if(e.useT>0)hdPlay(m,'ThumbsUp',.2);else hdPlay(m,'Idle',.3);
- if(far&&!e.isP){if(m.sk<.1)return;dt=m.sk}m.sk=0;
+ if(far&&!e.isP){if(m.sk<(d2>100*100?.2:.1))return;dt=m.sk}m.sk=0;
  m.mixer.update(dt);
  if(!pick&&e.useT<=0){m.up.rotation.x=0;m.gun.position.set(.3,.58+pa*.3,-.55);m.gun.rotation.set(pa,0,0);if(!far)hdArms(m,'gun',pa)}
  else{m.gun.position.set(.42,.39,-.35);m.gun.rotation.set(.4,0,0);if(pick&&e.swing>0){const sw2=Math.sin((1-e.swing/.32)*Math.PI);m.gun.position.set(.42,.6-sw2*.4,-.35-sw2*.4);m.gun.rotation.set(1.2-sw2*2.2,0,0)}}
@@ -1256,7 +1260,7 @@ function featTick(dt){grenTick(dt);expTick(dt);padTick(dt);dropTick(dt);if(state
 /* =================== ENTITIES =================== */
 const ents=[];let player=null;
 const BOTN=['Kotte','Smulan','Blixten','Trassel','Gurkan','Pirat-Pelle','Mysko','Knasen','Bullen','Sprattel','Fräsen','Kanel','Pyttsan','Knorr','Vante','Svampen','Bläckis','Rulle','Tuss','Glimma','Kaxe','Grus','Pärlan','Skrutt','Dimma','Brasa','Fnatte','Lingon'];
-const DIFFS=[{n:'Lätt',err:.16,react:1.4,botDmg:.28,sight:38,build:.1,jump:.05,pAgg:.35,regen:1},{n:'Normal',err:.1,react:.9,botDmg:.45,sight:52,build:.3,jump:.15,pAgg:.7,regen:0},{n:'Svår',err:.05,react:.4,botDmg:.8,sight:75,build:.7,jump:.4,pAgg:1,regen:0}];
+const DIFFS=[{n:'Lätt',err:.16,react:1.4,botDmg:.28,sight:38,build:.1,jump:.05,pAgg:.35,regen:1},{n:'Normal',err:.1,react:.9,botDmg:.45,sight:52,build:.3,jump:.15,pAgg:.7,regen:0},{n:'Svår',err:.05,react:.4,botDmg:.8,sight:75,build:.7,jump:.4,pAgg:1,regen:0},{n:'Supersvår',err:.022,react:.18,botDmg:1.15,sight:100,build:.95,jump:.7,pAgg:1,regen:0,gren:.8,super:1}];
 let DIFF=DIFFS[S.diff];
 const MUZ={pick:-.8,pistol:-.95,smg:-1.15,ar:-1.45,shot:-1.3,snipe:-1.75};
 function newEnt(isP,name,sk,hat){const e={isP,name,sk,p:new V3(),v:new V3(),yaw:0,pitch:0,hp:100,sh:0,alive:true,onG:false,state:'ship',slots:[{k:'pick',r:0,mag:0},null,null,null,null,null],cur:0,mats:0,
@@ -1360,7 +1364,7 @@ function kill(t,src,head){t.alive=false;t.hp=0;t.useT=0;const m=t.model;m.g.visi
  if(t.mats>0)spawnItem({type:'mats',n:Math.min(t.mats,100)},t.p.x,t.p.z,t.p.y+.5,toss());
  if(src&&src.isP){announce(`Eliminerade ${t.name}`,head?'Headshot!':'',1.6);sfx('elim')}
  aliveN=ents.filter(e=>e.alive).length;
- if(t.isP)playerDied(src);else if(player.alive){if(aliveN===1)victory();else if(aliveN===10||aliveN===5||aliveN===3||aliveN===2){announce(aliveN===2?'Sista duellen!':`Topp ${aliveN}!`,'',1.4);sfx('horn')}}
+ if(t.isP)playerDied(src);else if(player.alive){if(aliveN===1)victory();else if(aliveN===50||aliveN===25||aliveN===10||aliveN===5||aliveN===3||aliveN===2){announce(aliveN===2?'Sista duellen!':`Topp ${aliveN}!`,'',1.4);sfx('horn')}}
  updInt()}
 function updInt(){const I=aliveN<=3||storm.ph>=4?3:aliveN<=10||storm.ph>=2?2:player&&player.state!=='ship'&&player.state!=='fall'?1:0;mus.int=I}
 
@@ -1643,18 +1647,20 @@ setInterval(sndLbl,1000);
 function clearMatch(){for(const e of ents)scene.remove(e.model.g);ents.length=0;for(const it of [...items])removeItem(it);for(const c of chests)scene.remove(c.g);chests.length=0;
  for(const b of [...builds])killBuild(b,true);
  for(const t of trees){t.alive=true;t.hp=120;t.m.setMatrixAt(t.i,t.mat)}for(const m of new Set(trees.map(t=>t.m)))m.instanceMatrix.needsUpdate=true;for(const r of rocks)r.hp=200}
+const NBOTS=+(new URLSearchParams(location.search).get('n')||99);
 function startMatch(){
  clearMatch();DIFF=DIFFS[S.diff];
- const cs=[...chestSpots];for(let i=0;i<16;i++){const a=rand(0,TAU),d=Math.sqrt(Math.random())*ISL*.9,x=Math.cos(a)*d,z=Math.sin(a)*d;if(terrainH(x,z)>2&&isFree(x,z,2))cs.push([x,z])}
+ const cs=[...chestSpots];for(let i=0;i<40;i++){const a=rand(0,TAU),d=Math.sqrt(Math.random())*ISL*.9,x=Math.cos(a)*d,z=Math.sin(a)*d;if(terrainH(x,z)>2&&isFree(x,z,2))cs.push([x,z])}
  for(const [x,z] of cs)spawnChest(x,z);
- const ls=[...lootSpots];for(let i=0;i<40;i++){const a=rand(0,TAU),d=Math.sqrt(Math.random())*ISL*.95,x=Math.cos(a)*d,z=Math.sin(a)*d;if(terrainH(x,z)>1&&isFree(x,z,1.5))ls.push([x,z])}
+ const ls=[...lootSpots];for(let i=0;i<110;i++){const a=rand(0,TAU),d=Math.sqrt(Math.random())*ISL*.95,x=Math.cos(a)*d,z=Math.sin(a)*d;if(terrainH(x,z)>1&&isFree(x,z,1.5))ls.push([x,z])}
  for(const [x,z] of ls){const r=Math.random();if(r<.62)spawnItem(Object.assign({type:'w'},rollW(false)),x,z);else if(r<.85)spawnItem({type:Math.random()<.55?'band':'shield',n:1},x,z);else if(r<.93)spawnItem({type:'mats',n:20},x,z);else spawnItem({type:'gren',n:1},x,z)}
  for(const p of POIS){for(let k=0;k<12;k++){const a=rand(0,TAU),d=rand(4,p.r*.6),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(terrainH(x,z)>1&&isFree(x,z,1.5)){spawnItem({type:'med'},x,z);break}}}
  {let n=0;for(let k=0;k<60&&n<4;k++){const a=rand(0,TAU),d=Math.sqrt(Math.random())*ISL*.8,x=Math.cos(a)*d,z=Math.sin(a)*d;if(terrainH(x,z)>2&&isFree(x,z,1.5)&&POIS.every(p=>Math.hypot(x-p.x,z-p.z)>p.r+15)){spawnItem({type:'med'},x,z);n++}}}
  featReset();
  player=newEnt(true,'Du',S.skin,S.hat);player.mats=60;player.slots[1]={k:'pistol',r:1,mag:12};player.heals.band=2;player.gren=2;if(S.diff===0){player.sh=50;player.heals.shield=1}
  const names=[...BOTN].sort(()=>Math.random()-.5);
- for(let i=0;i<23;i++){const b=newEnt(false,names[i],(i+3)%SKINS.length,i%HATS.length);b.mats=Math.round(rand(20,120));b.gren=Math.random()<.4?1:0;b.dropT=rand(.1,.88);
+ const PRE=['Turbo-','Lill-','Stor-','Super-','Mega-','Snabb-','Tok-','Kung-','Ninja-','Rymd-','Vild-','Glitter-'];const used=new Set(names);while(names.length<NBOTS){const n=pick(PRE)+pick(BOTN).toLowerCase();if(!used.has(n)){used.add(n);names.push(n)}}
+ for(let i=0;i<NBOTS;i++){const b=newEnt(false,names[i],(i+3)%SKINS.length,i%HATS.length);b.mats=Math.round(rand(20,120));b.gren=Math.random()<(DIFF.gren||.4)?(DIFF.super?2:1):0;if(DIFF.super){b.sh=Math.random()<.5?50:0}b.dropT=rand(.1,.88);
   const p=Math.random()<.75?pick(POIS):null;b.goal=p?{x:p.x+rand(-p.r*.6,p.r*.6),z:p.z+rand(-p.r*.6,p.r*.6)}:randLand();setGun(b)}
  for(const e of ents)setGun(e);
  stormReset();flightStart();aliveN=ents.length;setTOD(Math.random()*TODS.length|0);
